@@ -34,12 +34,9 @@ services:
     ports:   # for communication outside docker environment BUT only localhost
       - "127.0.0.1:${ORION_LD_PORT}:${ORION_LD_PORT}"
     expose: # for monitoring via prometheus
-      - 8000:8000
+      - "8000"
     environment:
-      - ORIONLD_TROE=TRUE
-      - ORIONLD_TROE_USER=${ORIONLD_TROE_USER}
-      - ORIONLD_TROE_PWD=${ORIONLD_TROE_PWD}
-      - ORIONLD_TROE_HOST=circuloos-timescale-db
+      - ORIONLD_TROE=FALSE
       - ORIONLD_MONGO_HOST=circuloos-mongo-db
       - ORIONLD_MULTI_SERVICE=TRUE
       - ORIONLD_DISABLE_FILE_LOG=TRUE
@@ -55,8 +52,10 @@ services:
     image: mongo:${MONGO_DB_VERSION}
     hostname: circuloos-mongo-db
     container_name: circuloos-mongo-db
+    ports:           
+      - "127.0.0.1:27017:27017"
     expose:
-      - "${MONGO_DB_PORT}"
+      - "27017"
     networks:
       - circuloos
     volumes:

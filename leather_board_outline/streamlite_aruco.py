@@ -14,6 +14,24 @@ import random
 import csv_ngsild_agent_utils as utlis
 import streamlit_shadcn_ui as ui
 
+def safe_alert_dialog(title: str, description, key: str = "alert_dialog"):
+    """
+    Uses streamlit_shadcn_ui dialog if available.
+    Falls back to native Streamlit if Streamlit is too old for st.container(key=...).
+    """
+    try:
+        ui.alert_dialog(
+            show=True,
+            title=title,
+            description=description,
+            confirm_label="OK",
+            cancel_label="Cancel",
+            key=key,
+        )
+    except TypeError:
+        # Streamlit < 1.39 doesn't support st.container(key=...)
+        st.info(f"{title}\n\n{description}")
+
 def generate_dict(n, value):
     result = {i: value for i in range(n)}
     return result
@@ -155,7 +173,8 @@ def main():
             # post_ngsi_to_cb_with_token needs a list of entities 
             responses,_,_=utlis.get_cb_info_with_token() 
             # print(responses,info,error) 
-            ui.alert_dialog(show=True, title="CIRCULOSS response", description=responses, confirm_label="OK", cancel_label="Cancel", key="alert_dialog1")
+            safe_alert_dialog("CIRCULOSS response", responses, key="alert_dialog1")
+
             # selection={}     
         if st.session_state.entity_ngsild is not None:
             print(st.session_state.entity_ngsild)
@@ -176,7 +195,7 @@ def main():
                     # post_ngsi_to_cb_with_token needs a list of entities 
                     responses,_,_=utlis.post_ngsi_to_cb_with_token([st.session_state.entity_ngsild]) 
                     # print(responses,info,error) 
-                    ui.alert_dialog(show=True, title="CIRCULOSS response", description=responses, confirm_label="OK", cancel_label="Cancel", key="alert_dialog1")
+                    safe_alert_dialog("CIRCULOSS response", responses, key="alert_dialog2")
                     # selection={}
         
 
